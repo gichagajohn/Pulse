@@ -150,3 +150,54 @@ test('payment stepper never activates access before provider success', () => {
   steps.forEach(step => assert.ok(step.classList.contains('is-complete')));
   assert.equal(steps[3].getAttribute('aria-label'), 'Access activated: complete');
 });
+
+
+test('daily picks renderer displays all six selections from a published ticket', async () => {
+  const grid = new FakeElement('picks-grid');
+  const picks = Array.from({ length: 6 }, (_, index) => ({
+    ticket_id: 900,
+    ticket_date: '2026-12-08',
+    fixture_id: 1000 + index,
+    home_team: `Home ${index + 1}`,
+    away_team: `Away ${index + 1}`,
+    league: 'Test League',
+    kickoff_utc: '2026-12-08T18:00:00Z',
+    final_confidence: 0.65,
+    market: 'Home win',
+    odds: 1.8,
+    rationale: 'Test rationale',
+    is_unlocked: true
+  }));
+
+  const picksSource = mainScript.slice(
+    mainScript.indexOf('  function uniquePublishedSelections(rows){'),
+    mainScript.indexOf('  /* =================== END STEP 3/6 ADDITION =================== */')
+  );
+  assert.ok(picksSource.includes('async function renderPicks()'), 'the real daily-picks renderer must be present');
+
+  const context = vm.createContext({
+    document: { getElementById: id => id === 'picks-grid' ? grid : null },
+    sb: { rpc: async name => {
+      assert.equal(name, 'get_daily_picks');
+      return { data: picks, error: null };
+    } },
+    getEATDateKey: () => '2026-12-08',
+    escapeHTML,
+    formatDisplayDate: value => value,
+    window: { FixtureTime: null },
+    PublicInsights,
+    console
+  });
+  vm.runInContext('let picksRequestSequence = 0;', context);
+  vm.runInContext(picksSource, context);
+
+  await context.renderPicks();
+
+  const rendered = grid.innerHTML;
+  assert.equal((rendered.match(/<article class="card"/g) || []).length, 6);
+  for (let index = 1; index <= 6; index += 1) {
+    assert.match(rendered, new RegExp(`Home ${index}`));
+    assert.match(rendered, new RegExp(`Away ${index}`));
+  }
+  assert.equal(grid.getAttribute('aria-busy'), 'false');
+});
