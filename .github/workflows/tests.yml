@@ -1,0 +1,32 @@
+name: Website tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node.js test suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check public-insights.js
+          node --check fixture-time.js
+          node --check model-validation.js
+          node --check admin.js
+          node --check admin-strategy.js
+      - name: Run website regression tests
+        run: node --test tests/*.test.cjs
