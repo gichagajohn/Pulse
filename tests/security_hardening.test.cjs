@@ -23,3 +23,17 @@ test('browser roles cannot invoke the SECURITY DEFINER outcome mutators', () => 
   assert.match(sql, /revoke all on function public\.sync_prediction_ticket_outcome\(\)\s+from public, anon, authenticated/i);
   assert.match(docs, /read-only/i);
 });
+
+
+test('pending payment writes are restricted to the trusted payment Edge Function', () => {
+  const migration = fs.readFileSync(path.join(root, 'database', '20261208_pending_payment_service_role_only.sql'), 'utf8');
+  const publicHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const paymentFunction = fs.readFileSync(path.join(root, 'supabase', 'functions', 'stk-push', 'index.ts'), 'utf8');
+
+  assert.match(migration, /revoke insert on table public\.pending_payments from authenticated/i);
+  assert.match(migration, /drop policy if exists ["']Users can create own pending payments["'] on public\.pending_payments/i);
+  assert.match(publicHtml, /sb\.functions\.invoke\(['"]stk-push['"]/);
+  assert.doesNotMatch(publicHtml, /\.from\(['"]pending_payments['"]\)/);
+  assert.match(paymentFunction, /rest\/v1\/pending_payments/);
+  assert.match(paymentFunction, /SUPABASE_SERVICE_ROLE_KEY/);
+});
