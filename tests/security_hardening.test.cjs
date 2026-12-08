@@ -31,7 +31,7 @@ test('pending payment writes are restricted to the trusted payment Edge Function
   const paymentFunction = fs.readFileSync(path.join(root, 'supabase', 'functions', 'stk-push', 'index.ts'), 'utf8');
 
   assert.match(migration, /revoke insert on table public\.pending_payments from authenticated/i);
-  assert.match(migration, /drop policy if exists [\"']Users can create own pending payments[\"']\\s+on public\\.pending_payments/i);
+  assert.match(migration, /drop policy if exists [\"']Users can create own pending payments[\"']\s+on public\.pending_payments/i);
   assert.match(publicHtml, /sb\.functions\.invoke\(['"]stk-push['"]/);
   assert.doesNotMatch(publicHtml, /\.from\(['"]pending_payments['"]\)/);
   assert.match(paymentFunction, /rest\/v1\/pending_payments/);
