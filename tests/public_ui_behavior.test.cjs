@@ -201,3 +201,28 @@ test('daily picks renderer displays all six selections from a published ticket',
   }
   assert.equal(grid.getAttribute('aria-busy'), 'false');
 });
+
+
+test('customer performance page leads with four headline metrics and tucks diagnostics into disclosures', () => {
+  const performanceStart = html.indexOf('<section class="page" id="page-performance"');
+  const pricingStart = html.indexOf('<section class="page" id="page-pricing"', performanceStart);
+  assert.ok(performanceStart >= 0 && pricingStart > performanceStart, 'performance page boundaries must exist');
+  const section = html.slice(performanceStart, pricingStart);
+
+  assert.match(section, /<h2 class="section-title" id="performance-title">Performance<\/h2>/);
+  assert.match(section, /class="stats-grid performance-primary-stats"/);
+  ['acca-total', 'acca-rate', 'acca-roi', 'acca-net-units'].forEach(id => {
+    assert.match(section, new RegExp('id="' + id + '"'));
+  });
+  assert.match(section, /<details class="performance-disclosure">[\s\S]*?Explore detailed statistics/);
+  assert.match(section, /<details class="performance-disclosure methodology-disclosure">[\s\S]*?How performance is calculated/);
+  assert.match(section, /id="performance-acca-monthly"/);
+  assert.match(section, /id="performance-monthly"/);
+  assert.match(section, /id="performance-leagues"/);
+  assert.match(section, /id="bars"/);
+
+  const ids = [...section.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(ids.length, new Set(ids).size, 'all performance DOM IDs must remain unique for existing renderers');
+  assert.match(section, /id="perf-total"/, 'individual selection metrics remain available in the detailed view');
+  assert.match(section, /id="acca-average-odds"/, 'secondary accumulator metrics remain available in the detailed view');
+});

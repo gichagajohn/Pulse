@@ -992,6 +992,71 @@
     .section-title { font-size: 24px; }
   }
 
+
+  /* Customer-first performance page: keep the headline record simple and disclose deeper diagnostics on demand. */
+  .performance-primary-stats { margin-bottom: 10px; }
+  .performance-primary-stats .metric-card { padding-top: 23px; padding-bottom: 22px; }
+  .performance-primary-stats .metric-card:nth-child(3) .num,
+  .performance-primary-stats .metric-card:nth-child(4) .num { color: var(--brand); }
+  .performance-record-line {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 9px;
+    margin: 0 0 12px; color: var(--text-secondary); font-size: 12px;
+  }
+  .performance-record-line strong { color: var(--text-main); font-weight: 750; font-variant-numeric: tabular-nums; }
+  .record-separator { color: var(--text-muted); }
+  .performance-recent-box { margin-top: 20px; }
+  .performance-disclosure {
+    margin-top: 16px; overflow: hidden;
+    border: 1px solid var(--border); border-radius: 15px;
+    background: var(--surface); box-shadow: var(--shadow-xs);
+  }
+  .performance-disclosure > summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 17px 19px; color: var(--text-main); cursor: pointer;
+    font-size: 13px; font-weight: 700; list-style: none;
+  }
+  .performance-disclosure > summary::-webkit-details-marker { display: none; }
+  .performance-disclosure > summary::after {
+    content: '+'; display: grid; flex: 0 0 27px; width: 27px; height: 27px;
+    place-items: center; border-radius: 50%; background: var(--brand-soft);
+    color: var(--brand); font-size: 19px; font-weight: 500;
+  }
+  .performance-disclosure[open] > summary::after { content: '−'; }
+  .performance-disclosure > summary:hover { background: var(--surface-raised, #f8faf8); }
+  .disclosure-hint { margin-left: auto; color: var(--text-muted); font-size: 11px; font-weight: 400; text-align: right; }
+  .performance-disclosure-content {
+    padding: 0 19px 20px; border-top: 1px solid var(--border);
+  }
+  .performance-disclosure-content .breakdown-grid { margin-top: 17px; }
+  .performance-disclosure-content .diagnostics-header { margin-top: 28px; padding-top: 24px; }
+  .performance-disclosure-content .performance-coverage { margin-top: 2px; }
+  .performance-extra-metrics {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px;
+    margin-top: 17px;
+  }
+  .performance-extra-metrics > div {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface-raised, #f8faf8); font-size: 11px;
+  }
+  .performance-extra-metrics span { color: var(--text-secondary); }
+  .performance-extra-metrics strong { color: var(--text-main); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .performance-singles-line { margin-top: -4px; }
+  .methodology-disclosure .performance-method { max-width: none; margin: 16px 0 0; }
+  .methodology-disclosure .performance-note { margin-top: 15px; text-align: left; }
+  @media (max-width: 760px) {
+    .performance-disclosure > summary { align-items: flex-start; flex-wrap: wrap; }
+    .disclosure-hint { order: 2; width: 100%; margin-left: 0; text-align: left; }
+    .performance-disclosure > summary::after { margin-left: auto; }
+    .performance-extra-metrics { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .performance-primary-stats .metric-card { padding: 17px 14px; }
+    .performance-primary-stats .metric-card .num { font-size: 27px; }
+    .performance-record-line { font-size: 11px; }
+    .performance-disclosure-content { padding-inline: 13px; }
+  }
+
 </style>
 </head>
 <body>
@@ -1315,35 +1380,51 @@
     </div>
   </section>
 
+  
   <section class="page" id="page-performance" aria-labelledby="performance-title">
     <div class="section-header">
       <div>
-        <div class="section-kicker">Original published tickets</div>
-        <h2 class="section-title" id="performance-title">Accumulator performance</h2>
-        <p class="section-desc">One unit per original accumulator. Only complete, settled tickets enter this record; single-leg tickets and pending accumulators are excluded.</p>
+        <div class="section-kicker">A transparent track record</div>
+        <h2 class="section-title" id="performance-title">Performance</h2>
+        <p class="section-desc">A clear record of completed Football Pulse accumulators. These are historical results, not promises of future performance.</p>
       </div>
     </div>
 
-    <div class="stats-grid">
-      <div class="metric-card"><div class="num" id="acca-total">—</div><div class="label">Settled accumulators</div><span class="metric-detail">Complete original multi-leg tickets</span></div>
-      <div class="metric-card"><div class="num" id="acca-won">—</div><div class="label">Winning tickets</div><span class="metric-detail">Every active leg won</span></div>
-      <div class="metric-card"><div class="num" id="acca-lost">—</div><div class="label">Losing tickets</div><span class="metric-detail">At least one leg lost</span></div>
-      <div class="metric-card"><div class="num" id="acca-rate">—</div><div class="label">Accumulator win rate</div><span class="metric-detail">Winning ÷ decisive tickets</span></div>
+    <div class="stats-grid performance-primary-stats">
+      <div class="metric-card">
+        <div class="num" id="acca-total">—</div>
+        <div class="label">Settled tickets</div>
+        <span class="metric-detail">Completed multi-match accumulators</span>
+      </div>
+      <div class="metric-card">
+        <div class="num" id="acca-rate">—</div>
+        <div class="label">Ticket win rate</div>
+        <span class="metric-detail">Winning tickets ÷ decisive tickets</span>
+      </div>
+      <div class="metric-card">
+        <div class="num" id="acca-roi">—</div>
+        <div class="label">Historical yield</div>
+        <span class="metric-detail">Based on one unit per ticket</span>
+      </div>
+      <div class="metric-card">
+        <div class="num" id="acca-net-units">—</div>
+        <div class="label">Net units</div>
+        <span class="metric-detail">Profit or loss after stakes</span>
+      </div>
     </div>
-    <div class="stats-grid performance-economics">
-      <div class="metric-card"><div class="num" id="acca-roi">—</div><div class="label">ROI / yield</div><span class="metric-detail">One unit per settled accumulator</span></div>
-      <div class="metric-card"><div class="num" id="acca-net-units">—</div><div class="label">Net units</div><span class="metric-detail">Whole-ticket profit after stake</span></div>
-      <div class="metric-card"><div class="num" id="acca-average-odds">—</div><div class="label">Average combined odds</div><span class="metric-detail">Mean original posted combination</span></div>
-      <div class="metric-card"><div class="num" id="acca-streak">—</div><div class="label">Max ticket losing streak</div><span class="metric-detail">Consecutive losing accumulators</span></div>
-    </div>
-    <p class="performance-coverage" id="acca-price-coverage">Checking original-ticket and price coverage…</p>
-    <p class="performance-method"><strong>Accumulator accounting:</strong> each original multi-leg ticket is treated as one unit staked. Any losing leg loses the unit. If every active leg wins, profit is effective combined odds − 1. Void legs are removed from the effective combination; an all-void ticket returns stake. ROI and yield are equivalent under this convention. These are historical model measurements—not customer returns or a guarantee of future results.</p>
 
-    <div class="chart-box">
+    <div class="performance-record-line" aria-label="Accumulator outcomes">
+      <span><strong id="acca-won">—</strong> winning tickets</span>
+      <span class="record-separator" aria-hidden="true">·</span>
+      <span><strong id="acca-lost">—</strong> losing tickets</span>
+    </div>
+    <p class="performance-coverage" id="acca-price-coverage" aria-live="polite">Checking original-ticket and price coverage…</p>
+
+    <div class="chart-box performance-recent-box">
       <div class="chart-header">
         <div>
-          <h3 class="chart-title">Last 14 settled accumulators</h3>
-          <p class="section-desc">Whole-ticket outcomes, ordered by original matchday and ticket ID</p>
+          <h3 class="chart-title">Recent ticket results</h3>
+          <p class="section-desc">The latest 14 completed accumulators, in matchday order</p>
         </div>
         <div class="chart-legend" aria-label="Chart legend">
           <span class="legend-item"><span class="legend-dot"></span>Win</span>
@@ -1353,70 +1434,95 @@
       <div class="bar-chart" id="bars" aria-live="polite"></div>
     </div>
 
-    <div class="breakdown-grid acca-breakdown">
-      <section class="breakdown-box" aria-labelledby="acca-monthly-title">
-        <div class="breakdown-header">
-          <h3 class="chart-title" id="acca-monthly-title">Monthly accumulator performance</h3>
-          <p class="section-desc">Latest six months with complete settled accumulators</p>
+    <details class="performance-disclosure">
+      <summary>
+        <span>Explore detailed statistics</span>
+        <span class="disclosure-hint">Monthly results, individual selections and league breakdown</span>
+      </summary>
+      <div class="performance-disclosure-content">
+        <div class="breakdown-grid acca-breakdown">
+          <section class="breakdown-box" aria-labelledby="acca-monthly-title">
+            <div class="breakdown-header">
+              <h3 class="chart-title" id="acca-monthly-title">Monthly accumulator performance</h3>
+              <p class="section-desc">Latest six months with complete settled accumulators</p>
+            </div>
+            <div class="breakdown-table-wrap">
+              <table class="breakdown-table">
+                <thead><tr><th>Month</th><th>Tickets</th><th>W–L–V</th><th>Avg combined</th><th>Net units</th><th>ROI</th></tr></thead>
+                <tbody id="performance-acca-monthly"><tr><td colspan="6">Loading accumulator record…</td></tr></tbody>
+              </table>
+            </div>
+          </section>
         </div>
-        <div class="breakdown-table-wrap">
-          <table class="breakdown-table">
-            <thead><tr><th>Month</th><th>Tickets</th><th>W–L–V</th><th>Avg combined</th><th>Net units</th><th>ROI</th></tr></thead>
-            <tbody id="performance-acca-monthly"><tr><td colspan="6">Loading accumulator record…</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
 
-    <div class="section-header diagnostics-header">
-      <div>
-        <div class="section-kicker">Model diagnostics</div>
-        <h3 class="section-title">Selection diagnostics — flat-stake singles</h3>
-        <p class="section-desc">Individual selection quality, calculated separately from accumulator performance. Voids are excluded from the selection win-rate calculation.</p>
+        <div class="section-header diagnostics-header">
+          <div>
+            <div class="section-kicker">Individual selection analysis</div>
+            <h3 class="section-title">Selection diagnostics — flat-stake singles</h3>
+            <p class="section-desc">Each selection is assessed separately. These figures are not accumulator results and should not be confused with ticket profitability.</p>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="metric-card"><div class="num" id="perf-total">—</div><div class="label">Settled selections</div><span class="metric-detail">Individual predictions with a result</span></div>
+          <div class="metric-card"><div class="num" id="perf-rate">—</div><div class="label">Selection win rate</div><span class="metric-detail">Wins ÷ decisive selections</span></div>
+          <div class="metric-card"><div class="num" id="perf-roi">—</div><div class="label">Singles yield</div><span class="metric-detail">One unit per individual selection</span></div>
+          <div class="metric-card"><div class="num" id="perf-net-units">—</div><div class="label">Singles net units</div><span class="metric-detail">Profit or loss after stakes</span></div>
+        </div>
+        <p class="performance-record-line performance-singles-line">
+          <span><strong id="perf-won">—</strong> winning selections</span>
+          <span class="record-separator" aria-hidden="true">·</span>
+          <span><strong id="perf-lost">—</strong> losing selections</span>
+        </p>
+        <p class="performance-coverage" id="perf-price-coverage" aria-live="polite">Checking settled-price coverage…</p>
+
+        <div class="breakdown-grid">
+          <section class="breakdown-box" aria-labelledby="monthly-performance-title">
+            <div class="breakdown-header">
+              <h3 class="chart-title" id="monthly-performance-title">Monthly selection performance</h3>
+              <p class="section-desc">Latest six months with settled selections</p>
+            </div>
+            <div class="breakdown-table-wrap">
+              <table class="breakdown-table">
+                <thead><tr><th>Month</th><th>Bets</th><th>W–L–V</th><th>Avg odds</th><th>Net units</th><th>ROI</th></tr></thead>
+                <tbody id="performance-monthly"><tr><td colspan="6">Loading monthly record…</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="breakdown-box" aria-labelledby="league-performance-title">
+            <div class="breakdown-header">
+              <h3 class="chart-title" id="league-performance-title">League selection performance</h3>
+              <p class="section-desc">Up to six leagues by sample size</p>
+            </div>
+            <div class="breakdown-table-wrap">
+              <table class="breakdown-table">
+                <thead><tr><th>League</th><th>Bets</th><th>W–L–V</th><th>Avg odds</th><th>Net units</th><th>ROI</th></tr></thead>
+                <tbody id="performance-leagues"><tr><td colspan="6">Loading league record…</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div class="performance-extra-metrics">
+          <div><span>Average accumulator odds</span><strong id="acca-average-odds">—</strong></div>
+          <div><span>Longest accumulator losing streak</span><strong id="acca-streak">—</strong></div>
+          <div><span>Average single-selection odds</span><strong id="perf-average-odds">—</strong></div>
+          <div><span>Longest single-selection losing streak</span><strong id="perf-streak">—</strong></div>
+        </div>
+        <p class="performance-note">Both views describe this historical sample only. Small ticket, monthly, or league samples do not establish a durable model edge.</p>
       </div>
-    </div>
-    <div class="stats-grid">
-      <div class="metric-card"><div class="num" id="perf-total">—</div><div class="label">Total predictions</div><span class="metric-detail">Wins and losses; voids shown separately</span></div>
-      <div class="metric-card"><div class="num" id="perf-won">—</div><div class="label">Successful</div><span class="metric-detail">Settled winning selections</span></div>
-      <div class="metric-card"><div class="num" id="perf-lost">—</div><div class="label">Unsuccessful</div><span class="metric-detail">Losses remain publicly visible</span></div>
-      <div class="metric-card"><div class="num" id="perf-rate">—</div><div class="label">Selection win rate</div><span class="metric-detail">Wins ÷ decisive selections</span></div>
-    </div>
-    <div class="stats-grid performance-economics">
-      <div class="metric-card"><div class="num" id="perf-roi">—</div><div class="label">ROI / yield</div><span class="metric-detail">Flat-stake singles; equivalent here</span></div>
-      <div class="metric-card"><div class="num" id="perf-net-units">—</div><div class="label">Net units</div><span class="metric-detail">Profit after one unit per selection</span></div>
-      <div class="metric-card"><div class="num" id="perf-average-odds">—</div><div class="label">Average odds</div><span class="metric-detail">Mean recorded decimal price</span></div>
-      <div class="metric-card"><div class="num" id="perf-streak">—</div><div class="label">Max selection losing streak</div><span class="metric-detail">Consecutive losses; voids ignored</span></div>
-    </div>
-    <p class="performance-coverage" id="perf-price-coverage">Checking settled-price coverage…</p>
-    <p class="performance-method"><strong>Singles accounting:</strong> each selection is treated as one unit staked at its recorded decimal odds. A win profits <strong>odds − 1</strong>, a loss loses one unit, and a void returns stake. These figures diagnose individual selections and must not be described as accumulator profitability. Hit rate alone does not establish profitability.</p>
+    </details>
 
-    <div class="breakdown-grid">
-      <section class="breakdown-box" aria-labelledby="monthly-performance-title">
-        <div class="breakdown-header">
-          <h3 class="chart-title" id="monthly-performance-title">Monthly selection performance</h3>
-          <p class="section-desc">Latest six months with settled selections</p>
-        </div>
-        <div class="breakdown-table-wrap">
-          <table class="breakdown-table">
-            <thead><tr><th>Month</th><th>Bets</th><th>W–L–V</th><th>Avg odds</th><th>Net units</th><th>ROI</th></tr></thead>
-            <tbody id="performance-monthly"><tr><td colspan="6">Loading monthly record…</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-      <section class="breakdown-box" aria-labelledby="league-performance-title">
-        <div class="breakdown-header">
-          <h3 class="chart-title" id="league-performance-title">League selection performance</h3>
-          <p class="section-desc">Up to six leagues by sample size</p>
-        </div>
-        <div class="breakdown-table-wrap">
-          <table class="breakdown-table">
-            <thead><tr><th>League</th><th>Bets</th><th>W–L–V</th><th>Avg odds</th><th>Net units</th><th>ROI</th></tr></thead>
-            <tbody id="performance-leagues"><tr><td colspan="6">Loading league record…</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-    <p class="performance-note">Both views describe this historical sample only. Small ticket, monthly, or league samples do not establish a durable model edge.</p>
+    <details class="performance-disclosure methodology-disclosure">
+      <summary>
+        <span>How performance is calculated</span>
+        <span class="disclosure-hint">What counts as a win, loss, void and return</span>
+      </summary>
+      <div class="performance-disclosure-content">
+        <p class="performance-method"><strong>Accumulator accounting:</strong> each original multi-leg ticket is treated as one unit staked. Any losing leg loses the unit. If every active leg wins, profit is effective combined odds − 1. Void legs are removed from the effective combination; an all-void ticket returns stake. ROI and yield are equivalent under this convention.</p>
+        <p class="performance-method"><strong>Singles accounting:</strong> each selection is treated as one unit staked at its recorded decimal odds. A win profits odds − 1, a loss loses one unit, and a void returns stake. Single-selection results are reported separately from accumulator results. Single-selection ROI must not be described as accumulator profitability. Hit rate alone does not establish profitability.</p>
+        <p class="performance-note">Only complete, settled records with valid recorded prices are included in the relevant return calculations. Pending accumulators and single-leg tickets are excluded from accumulator performance. These figures are historical model measurements, not customer returns or a guarantee of future results. Gambling involves financial risk. 18+ only.</p>
+      </div>
+    </details>
   </section>
 
   <section class="page" id="page-pricing" aria-labelledby="pricing-title">
