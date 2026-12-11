@@ -16,7 +16,7 @@ test('Daily and Weekly prices are KSh 100/500 in display, payment labels, edge f
   assert.match(html, /daily: \{ title: 'Daily Pass', duration: '24 hours', amount: 100 \}/);
   assert.match(html, /weekly: \{ title: 'Weekly Pass', duration: '7 days', amount: 500 \}/);
   assert.doesNotMatch(html, /KSh 1,000|KSh 5,000|KSh 1000|KSh 5000/);
-  assert.match(edgeSource, /const amount = plan === 'daily' \? 100 : 500/);
+  assert.match(edgeSource, /const PLAN_AMOUNTS = \{ daily: 100, weekly: 500 \}/);
   assert.doesNotMatch(edgeSource, /1000|5000/);
   assert.match(pricingSql, /plan = 'daily' and amount = 100/i);
   assert.match(pricingSql, /plan = 'weekly' and amount = 500/i);
@@ -26,27 +26,27 @@ test('Daily and Weekly prices are KSh 100/500 in display, payment labels, edge f
 test('STK initiation has no fragile remote import and preserves authenticated server-side pricing', () => {
   assert.doesNotMatch(edgeSource, /^\s*import\s/m);
   assert.match(edgeSource, /\/auth\/v1\/user/);
-  assert.match(edgeSource, /\/rest\/v1\/pending_payments/);
+  assert.match(edgeSource, /restUrl\(['\"]pending_payments['\"]/);
   assert.match(edgeSource, /if \(!authHeader\) return jsonResponse\(\{ error:/);
   assert.match(edgeSource, /if \(!userResponse\.ok\) return jsonResponse\(\{ error:/);
   assert.match(edgeSource, /if \(!pendingResponse\.ok\)/);
-  assert.match(edgeSource, /Contact support before (?:retrying|paying again)/);
+  assert.match(edgeSource, /Do not pay again/);
 });
 
 test('STK persistence matches pending_payments columns and the browser response contract', () => {
-  const pendingStart = edgeSource.indexOf('fetch(`${SUPABASE_URL}/rest/v1/pending_payments`');
+  const pendingStart = edgeSource.indexOf('const pendingUrl = new URL(restUrl("pending_payments"));');
   const pendingEnd = edgeSource.indexOf('if (!pendingResponse.ok)', pendingStart);
   assert.ok(pendingStart >= 0 && pendingEnd > pendingStart);
   const pendingInsert = edgeSource.slice(pendingStart, pendingEnd);
   assert.doesNotMatch(pendingInsert, /phone_number\s*:/i);
   assert.match(edgeSource, /phone_number:\s*formattedPhone/);
-  assert.match(edgeSource, /checkoutRequestId: phData\.CheckoutRequestID/);
+  assert.match(edgeSource, /const checkoutRequestId = phData\.CheckoutRequestID/);\n  assert.match(edgeSource, /checkoutRequestId, plan, createdAt/);
   assert.match(html, /data\.checkoutRequestId/);
 });
 
 test('failed STK requests clear the requesting state without claiming a push was confirmed', () => {
-  assert.equal((html.match(/Request failed\. No STK push was confirmed; check your phone before retrying\./g) || []).length, 2);
-  assert.match(html, /statusEl\.textContent = '';\s*statusEl\.style\.color = '';/);
+  assert.match(html, /safeToRetry === true/);\n  assert.match(html, /Payment may have been initiated\. Do not pay again/);\n  assert.match(html, /Payment check required/);
+  assert.match(html, /setPaymentStage\(safeToRetry \? 'error' : 'timeout'\)/);\n  assert.match(html, /submitBtn\.disabled = true/);
 });
 
 test('pricing migration changes only the future insert policy and preserves historical amounts', () => {
