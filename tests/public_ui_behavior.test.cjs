@@ -226,3 +226,30 @@ test('customer performance page leads with four headline metrics and tucks diagn
   assert.match(section, /id="perf-total"/, 'individual selection metrics remain available in the detailed view');
   assert.match(section, /id="acca-average-odds"/, 'secondary accumulator metrics remain available in the detailed view');
 });
+
+
+test('footer exposes published competitions and links open a public competition record', () => {
+  assert.match(html, /id="footer-competitions-title">Published competitions/);
+  assert.match(html, /id="footer-competition-links"/);
+  assert.match(html, /id="page-competitions"/);
+  assert.match(html, /id="competition-index"/);
+  assert.match(html, /id="competition-detail"/);
+  ['competition-total', 'competition-won', 'competition-lost', 'competition-pending'].forEach(id => {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  });
+  ['all', 'win', 'loss', 'pending', 'void'].forEach(outcome => {
+    assert.match(html, new RegExp('data-competition-filter="' + outcome + '"'));
+  });
+});
+
+test('competition history reads only the published safe view and includes unsettled selections', () => {
+  const competitionStart = mainScript.indexOf('  /* Public competition history:');
+  const performanceStart = mainScript.indexOf('  /* ===================================================================\n     STEP 4 ADDITION: live Performance page', competitionStart);
+  assert.ok(competitionStart >= 0 && performanceStart > competitionStart);
+  const source = mainScript.slice(competitionStart, performanceStart);
+  assert.match(source, /from\('ticket_selections_safe'\)/);
+  assert.match(source, /select\('id,ticket_id,fixture_id,ticket_date,home_team,away_team,league,market,outcome,home_score,away_score'\)/);
+  assert.match(source, /competitionOutcome/);
+  assert.match(source, /pending/);
+  assert.doesNotMatch(source, /model_prediction_logs|service_role|prediction_tickets_safe/);
+});

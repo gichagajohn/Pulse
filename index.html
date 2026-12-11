@@ -507,6 +507,25 @@
   .legal-content strong { color: var(--text-main); font-weight: 650; }
   .legal-note { padding-top: 20px; border-top: 1px solid var(--border); color: var(--text-muted) !important; font-size: 12px; }
 
+  /* Public competition record */
+  .footer-competitions { grid-column: 1 / -1; padding-top: 22px; border-top: 1px solid var(--border); }
+  .footer-competitions-title { margin-bottom: 10px; color: var(--text-secondary); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .footer-competition-links { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+  .footer-competition-links button { color: var(--text-muted); font-size: 12px; cursor: pointer; text-align: left; }
+  .footer-competition-links button:hover { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+  .competition-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+  .competition-card { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:18px 20px; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface); text-align:left; cursor:pointer; }
+  .competition-card:hover { border-color:var(--brand); box-shadow:var(--shadow-sm); }
+  .competition-card strong { display:block; font-size:14px; } .competition-card small { display:block; margin-top:4px; color:var(--text-muted); font-size:11px; }
+  .competition-card-count { color:var(--brand); font-size:19px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .competition-detail-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin:24px 0 16px; }
+  .competition-table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface); }
+  .competition-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .competition-table th,.competition-table td { padding:13px 16px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap; }
+  .competition-table th { background:var(--surface-subtle); color:var(--text-muted); font-size:10px; letter-spacing:.07em; text-transform:uppercase; }
+  .competition-table tr:last-child td { border-bottom:0; } .competition-table .competition-match { min-width:210px; font-weight:600; }
+  @media(max-width:820px){.competition-list{grid-template-columns:repeat(2,minmax(0,1fr))}.footer-container{grid-template-columns:1fr;gap:24px}.footer-links{justify-content:flex-start}}
+  @media(max-width:520px){.competition-list{grid-template-columns:1fr}}
   /* Footer */
   footer { margin-top: 0; padding: 40px 0; border-top: 1px solid var(--border); background: var(--surface); }
   .footer-container { width: min(100% - 48px, var(--container)); margin-inline: auto; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 48px; }
@@ -1381,6 +1400,18 @@
   </section>
 
   
+  <section class="page" id="page-competitions" aria-labelledby="competitions-title">
+    <div class="section-header"><div><div class="section-kicker">Published match record</div><h2 class="section-title" id="competitions-title">Competitions</h2><p class="section-desc">Browse every competition in which Football Pulse has published selections. Counts include pending fixtures; results update as matches are settled.</p></div></div>
+    <div id="competition-index" class="competition-list" aria-live="polite"><div class="state-panel">Loading published competitions…</div></div>
+    <div id="competition-detail" hidden>
+      <div class="competition-detail-toolbar"><button class="btn btn-secondary btn-sm" type="button" onclick="showCompetitionIndex()">← All competitions</button><p class="results-count" id="competition-detail-count"></p></div>
+      <h3 class="section-title" id="competition-detail-title"></h3><p class="section-desc">Published selections and their recorded outcomes.</p>
+      <div class="stats-grid" style="margin-top:20px"><div class="metric-card"><div class="num" id="competition-total">—</div><div class="label">Published</div></div><div class="metric-card"><div class="num" id="competition-won">—</div><div class="label">Won</div></div><div class="metric-card"><div class="num" id="competition-lost">—</div><div class="label">Lost</div></div><div class="metric-card"><div class="num" id="competition-pending">—</div><div class="label">Pending</div></div></div>
+      <p class="performance-coverage" id="competition-win-rate"></p>
+      <div class="competition-detail-toolbar"><div class="result-filters" role="group" aria-label="Filter competition matches"><button class="result-filter" type="button" data-competition-filter="all" aria-pressed="true">All</button><button class="result-filter" type="button" data-competition-filter="win" aria-pressed="false">Won</button><button class="result-filter" type="button" data-competition-filter="loss" aria-pressed="false">Lost</button><button class="result-filter" type="button" data-competition-filter="pending" aria-pressed="false">Pending</button><button class="result-filter" type="button" data-competition-filter="void" aria-pressed="false">Void</button></div></div>
+      <div class="competition-table-wrap"><table class="competition-table"><thead><tr><th>Match</th><th>Market</th><th>Score</th><th>Outcome</th><th>Published</th></tr></thead><tbody id="competition-matches"><tr><td colspan="5">Choose a competition.</td></tr></tbody></table></div>
+    </div>
+  </section>
   <section class="page" id="page-performance" aria-labelledby="performance-title">
     <div class="section-header">
       <div>
@@ -1699,6 +1730,7 @@
       <p class="footer-text">Models produce probabilistic outputs for informational purposes, not guarantees. 18+ only. Gambling involves financial risk. Please play responsibly.</p>
       <p class="footer-text footer-copyright">&copy; <span id="footer-year"></span> Football Pulse. All rights reserved.</p>
     </div>
+    <section class="footer-competitions" aria-labelledby="footer-competitions-title"><h2 class="footer-competitions-title" id="footer-competitions-title">Published competitions</h2><div class="footer-competition-links" id="footer-competition-links"><span class="footer-text">Loading competitions…</span></div></section>
     <nav class="footer-links" aria-label="Legal and support">
       <a href="#" onclick="event.preventDefault(); goTo('about');">About &amp; methodology</a>
       <a href="#" onclick="event.preventDefault(); goTo('terms');">Terms</a>
@@ -2431,6 +2463,19 @@
   }
   /* =================== END STEP 2 ADDITION =================== */
 
+  /* Public competition history: only published safe-view rows are displayed. */
+  let competitionRowsCache = [];
+  let selectedCompetitionName = null;
+  let selectedCompetitionFilter = 'all';
+  function competitionOutcome(row){const value=String(row && row.outcome || 'pending').toLowerCase();return ['win','loss','void'].includes(value)?value:'pending';}
+  function competitionGroups(rows){const groups=new Map();(rows||[]).forEach(row=>{const name=String(row.league||'').trim();if(!name||!row.ticket_id)return;if(!groups.has(name))groups.set(name,[]);groups.get(name).push(row);});return Array.from(groups,entry=>({name:entry[0],matches:entry[1]})).sort((a,b)=>b.matches.length-a.matches.length||a.name.localeCompare(b.name));}
+  function competitionButton(name,label){const button=document.createElement('button');button.type='button';button.textContent=label;button.addEventListener('click',()=>openCompetition(name));return button;}
+  function renderCompetitionIndex(){const groups=competitionGroups(competitionRowsCache);const footer=document.getElementById('footer-competition-links');footer.innerHTML='';groups.forEach(group=>footer.appendChild(competitionButton(group.name,group.name)));if(!groups.length)footer.textContent='No published competitions yet.';const index=document.getElementById('competition-index');index.innerHTML='';groups.forEach(group=>{const wins=group.matches.filter(row=>competitionOutcome(row)==='win').length;const losses=group.matches.filter(row=>competitionOutcome(row)==='loss').length;const pending=group.matches.filter(row=>competitionOutcome(row)==='pending').length;const card=competitionButton(group.name,'');card.className='competition-card';const label=document.createElement('span');const strong=document.createElement('strong');strong.textContent=group.name;const small=document.createElement('small');small.textContent=wins+' won · '+losses+' lost · '+pending+' pending';label.append(strong,small);const count=document.createElement('span');count.className='competition-card-count';count.textContent=String(group.matches.length);card.append(label,count);index.appendChild(card);});if(!groups.length)index.textContent='No published competition records yet.';}
+  function openCompetition(name){selectedCompetitionName=String(name||'');selectedCompetitionFilter='all';goTo('competitions');renderCompetitionDetail();}
+  function showCompetitionIndex(){selectedCompetitionName=null;document.getElementById('competition-detail').hidden=true;document.getElementById('competition-index').hidden=false;}
+  function renderCompetitionDetail(){if(!selectedCompetitionName)return showCompetitionIndex();const matches=competitionRowsCache.filter(row=>String(row.league||'').trim()===selectedCompetitionName).sort((a,b)=>String(b.ticket_date||'').localeCompare(String(a.ticket_date||''))||Number(b.id||0)-Number(a.id||0));const counts={win:0,loss:0,void:0,pending:0};matches.forEach(row=>counts[competitionOutcome(row)]++);const decisive=counts.win+counts.loss;document.getElementById('competition-index').hidden=true;document.getElementById('competition-detail').hidden=false;document.getElementById('competition-detail-title').textContent=selectedCompetitionName;document.getElementById('competition-detail-count').textContent=matches.length+' published matches';document.getElementById('competition-total').textContent=matches.length;document.getElementById('competition-won').textContent=counts.win;document.getElementById('competition-lost').textContent=counts.loss;document.getElementById('competition-pending').textContent=counts.pending;document.getElementById('competition-win-rate').textContent='Win rate: '+(decisive?(counts.win/decisive*100).toFixed(1)+'%':'Not available yet')+' · '+counts.void+' void';document.querySelectorAll('[data-competition-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.competitionFilter===selectedCompetitionFilter)));const visible=matches.filter(row=>selectedCompetitionFilter==='all'||competitionOutcome(row)===selectedCompetitionFilter);const body=document.getElementById('competition-matches');body.innerHTML='';visible.forEach(row=>{const outcome=competitionOutcome(row);const tr=document.createElement('tr');const cells=[(row.home_team||'Home')+' vs '+(row.away_team||'Away'),row.market||(outcome==='pending'?'Pending settlement':'—'),row.home_score==null||row.away_score==null?'—':row.home_score+'–'+row.away_score,outcome,row.ticket_date||'—'];cells.forEach((value,index)=>{const td=document.createElement('td');td.textContent=value;if(index===0)td.className='competition-match';if(index===3){const tag=document.createElement('span');tag.className='tag '+outcome;tag.textContent=outcome;td.textContent='';td.appendChild(tag);}tr.appendChild(td);});body.appendChild(tr);});if(!visible.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=5;td.textContent='No matches for this filter.';tr.appendChild(td);body.appendChild(tr);}}
+  async function renderCompetitions(){const index=document.getElementById('competition-index');index.setAttribute('aria-busy','true');try{const response=await sb.from('ticket_selections_safe').select('id,ticket_id,fixture_id,ticket_date,home_team,away_team,league,market,outcome,home_score,away_score').order('ticket_date',{ascending:false}).order('id',{ascending:false}).limit(1000);if(response.error)throw response.error;const seen=new Set();competitionRowsCache=(response.data||[]).filter(row=>{const key=String(row.ticket_id)+':'+String(row.fixture_id);if(!row.ticket_id||!row.fixture_id||seen.has(key))return false;seen.add(key);return true;});renderCompetitionIndex();if(selectedCompetitionName)renderCompetitionDetail();}catch(error){console.error('[Supabase] Failed to load competitions:',error.message);index.textContent='Published competition records are temporarily unavailable. Please retry.';document.getElementById('footer-competition-links').textContent='Competition record unavailable.';}finally{index.setAttribute('aria-busy','false');}}
+  document.querySelectorAll('[data-competition-filter]').forEach(button=>button.addEventListener('click',()=>{selectedCompetitionFilter=button.dataset.competitionFilter||'all';renderCompetitionDetail();}));
   /* ===================================================================
      STEP 4 ADDITION: live Performance page — real aggregate stats and
      latest-14-matchday trend, both computed from data already in Supabase. All
@@ -2644,6 +2689,7 @@
     picks: 'Daily Picks — Football Pulse',
     results: 'Settled Picks — Football Pulse',
     performance: 'Model Performance — Football Pulse',
+    competitions: 'Published Competitions — Football Pulse',
     pricing: 'Access Plans — Football Pulse',
     about: 'About & Methodology — Football Pulse',
     terms: 'Terms of Service — Football Pulse',
@@ -2901,6 +2947,7 @@
   renderPicks();
   renderResults();
   renderPerformance();
+  renderCompetitions();
   document.getElementById('footer-year').textContent = new Date().getFullYear();
 </script>
 
