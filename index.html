@@ -2844,6 +2844,16 @@
     if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') lastFocusedElement.focus();
   }
 
+  async function readPaymentError(error){
+    let body = {};
+    try {
+      if (error?.context && typeof error.context.clone === 'function') {
+        body = await error.context.clone().json();
+      }
+    } catch { /* A network or non-JSON error must be treated conservatively. */ }
+    return { body, message: body.error || error?.message || 'Payment status could not be confirmed.' };
+  }
+
   async function submitPayment(){
     const phone = document.getElementById('paymentPhone').value.trim();
     const errEl = document.getElementById('paymentError');
@@ -2864,31 +2874,59 @@
     setPaymentStage('requesting');
     statusEl.textContent = 'Requesting STK push…';
 
-    // sb.functions.invoke automatically attaches the signed-in user's
-    // Authorization header — the stk-push Edge Function uses that to
-    // identify who is paying and create the matching pending-payment row.
-    const { data, error } = await sb.functions.invoke('stk-push', {
-      body: { phone, plan: pendingPlan }
-    });
+    let data = null;
+    let error = null;
+    try {
+      ({ data, error } = await sb.functions.invoke('stk-push', {
+        body: { phone, plan: pendingPlan }
+      }));
+    } catch (requestError) {
+      error = requestError;
+    }
 
     if (error) {
-      errEl.textContent = error.message || 'Something went wrong. Please try again.';
+      const result = await readPaymentError(error);
+      errEl.textContent = result.message;
       errEl.style.display = 'block';
-      statusEl.textContent = 'Request failed. No STK push was confirmed; check your phone before retrying.';
-      statusEl.style.color = 'var(--red)';
-      setPaymentStage('error');
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Send request';
+
+      if (result.body.checkoutRequestId && result.body.status === 'pending') {
+        setPaymentStage('awaiting');
+        statusEl.textContent = 'An earlier M-Pesa request is still pending. We are checking that payment instead of sending another prompt.';
+        pollPaymentStatus(result.body.checkoutRequestId);
+        return;
+      }
+
+      const safeToRetry = result.body.safeToRetry === true;
+      statusEl.textContent = result.body.supportReference
+        ? 'Do not pay again. Support reference: ' + result.body.supportReference + '. Contact paid-access support.'
+        : safeToRetry
+          ? 'No payment was initiated. You may correct the details and try again.'
+          : 'Payment may have been initiated. Do not pay again or send another request until this is resolved.';
+      statusEl.style.color = safeToRetry ? 'var(--text-muted)' : 'var(--red)';
+      setPaymentStage(safeToRetry ? 'error' : 'timeout');
+      if (safeToRetry) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Try Again';
+      } else {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Payment check required';
+      }
       return;
     }
+
     if (!data || !data.checkoutRequestId) {
-      errEl.textContent = (data && data.error) || 'Payment could not be started.';
+      errEl.textContent = (data && data.error) || 'We could not confirm that a payment request was created.';
       errEl.style.display = 'block';
-      statusEl.textContent = 'Request failed. No STK push was confirmed; check your phone before retrying.';
-      statusEl.style.color = 'var(--red)';
-      setPaymentStage('error');
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Send request';
+      const safeToRetry = data?.safeToRetry === true;
+      statusEl.textContent = data?.supportReference
+        ? 'Do not pay again. Support reference: ' + data.supportReference + '. Contact paid-access support.'
+        : safeToRetry
+          ? 'No payment was initiated. You may try again.'
+          : 'Do not send another request yet. Check your M-Pesa messages and contact paid-access support.';
+      statusEl.style.color = safeToRetry ? 'var(--text-muted)' : 'var(--red)';
+      setPaymentStage(safeToRetry ? 'error' : 'timeout');
+      submitBtn.disabled = !safeToRetry;
+      submitBtn.textContent = safeToRetry ? 'Try Again' : 'Payment check required';
       return;
     }
 

@@ -34,6 +34,7 @@ test('pending payment writes are restricted to the trusted payment Edge Function
   assert.match(migration, /drop policy if exists [\"']Users can create own pending payments[\"']\s+on public\.pending_payments/i);
   assert.match(publicHtml, /sb\.functions\.invoke\(['"]stk-push['"]/);
   assert.doesNotMatch(publicHtml, /\.from\(['"]pending_payments['"]\)/);
-  assert.match(paymentFunction, /rest\/v1\/pending_payments/);
+  assert.match(paymentFunction, /rest\/v1\/\$\{table\}/);
+  assert.match(paymentFunction, /restUrl\(['\"]pending_payments['\"]/);
   assert.match(paymentFunction, /SUPABASE_SERVICE_ROLE_KEY/);
 });
