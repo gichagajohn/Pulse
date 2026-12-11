@@ -40,13 +40,17 @@ test('STK persistence matches pending_payments columns and the browser response 
   const pendingInsert = edgeSource.slice(pendingStart, pendingEnd);
   assert.doesNotMatch(pendingInsert, /phone_number\s*:/i);
   assert.match(edgeSource, /phone_number:\s*formattedPhone/);
-  assert.match(edgeSource, /const checkoutRequestId = phData\.CheckoutRequestID/);\n  assert.match(edgeSource, /checkoutRequestId, plan, createdAt/);
+  assert.match(edgeSource, /const checkoutRequestId = phData\.CheckoutRequestID/);
+  assert.match(edgeSource, /checkoutRequestId, plan, createdAt/);
   assert.match(html, /data\.checkoutRequestId/);
 });
 
 test('failed STK requests clear the requesting state without claiming a push was confirmed', () => {
-  assert.match(html, /safeToRetry === true/);\n  assert.match(html, /Payment may have been initiated\. Do not pay again/);\n  assert.match(html, /Payment check required/);
-  assert.match(html, /setPaymentStage\(safeToRetry \? 'error' : 'timeout'\)/);\n  assert.match(html, /submitBtn\.disabled = true/);
+  assert.match(html, /safeToRetry === true/);
+  assert.match(html, /Payment may have been initiated\. Do not pay again/);
+  assert.match(html, /Payment check required/);
+  assert.match(html, /setPaymentStage\(safeToRetry \? 'error' : 'timeout'\)/);
+  assert.match(html, /submitBtn\.disabled = true/);
 });
 
 test('pricing migration changes only the future insert policy and preserves historical amounts', () => {
